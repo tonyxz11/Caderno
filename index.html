@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Caderno</title>
+<style>
+:root{--paper:#fffef9;--ink:#174f9b;--blue-line:#b8d3ec;--red:#e6a0a0;--bg:#e8edf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif;color:#243247;min-height:100vh}
+.topbar{height:62px;background:#243b53;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 2px 9px #182b4030}
+.brand{font-weight:700;letter-spacing:.4px;font-size:18px}.brand span{color:#a9c9e8}
+.actions{display:flex;gap:9px;align-items:center}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:600;cursor:pointer}
+.topbtn{background:#ffffff18;color:white;border:1px solid #ffffff30}
+.topbtn:hover{background:#ffffff2b}
+.workspace{max-width:1100px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.notebook{background:var(--paper);min-height:calc(100vh - 120px);position:relative;box-shadow:0 5px 22px #26384a20;border-radius:4px;overflow:hidden}
+.notebook:before{content:"";position:absolute;left:64px;top:0;bottom:0;width:2px;background:var(--red);opacity:.85;pointer-events:none;z-index:1}
+.holes{position:absolute;left:17px;top:30px;display:flex;flex-direction:column;gap:52px;pointer-events:none}
+.holes i{width:17px;height:17px;border-radius:50%;background:var(--bg);box-shadow:inset 1px 1px 3px #0002}
+.pagehead{padding:24px 28px 10px 88px;display:flex;justify-content:space-between;align-items:center;color:#7d8da0;font-size:12px}
+.pagehead input{border:0;border-bottom:1px solid #d6e0e9;background:transparent;padding:4px;color:#687b90;outline:none;width:150px}
+.editor{display:block;width:100%;min-height:calc(100vh - 185px);resize:vertical;border:0;outline:none;padding:0 28px 50px 88px;margin:0;background-color:transparent;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--blue-line) 34px,var(--blue-line) 35px);background-attachment:local;color:var(--ink);font:20px/35px "Segoe Print","Comic Sans MS",cursive;letter-spacing:.15px;white-space:pre-wrap;overflow-wrap:break-word;caret-color:#174f9b}
+.editor::placeholder{color:#a9bad0;opacity:.85}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:18px}
+.side-toggle{background:#315f83;color:white;text-align:left;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 10px #1d385022}
+.calc{background:#fff;border-radius:12px;box-shadow:0 4px 18px #26384a18;padding:17px;display:none}
+.calc.open{display:block}
+.calc h2{font-size:16px;margin:0 0 5px;color:#29445e}.hint{font-size:12px;color:#8493a3;margin:0 0 13px;line-height:1.4}
+.values{display:flex;flex-direction:column;gap:8px}
+.value-row{display:flex;gap:6px}
+.value-row input{width:100%;min-width:0;border:1px solid #dce4eb;border-radius:7px;padding:10px;font-size:15px;outline:none}
+.value-row input:focus{border-color:#6f9fc8;box-shadow:0 0 0 2px #6f9fc822}
+.remove{background:#f2f4f6;color:#8493a3;padding:0 10px}
+.add{width:100%;margin-top:10px;background:#edf4fa;color:#315f83}
+.total{margin-top:15px;border-top:1px solid #e8edf2;padding-top:13px;display:flex;justify-content:space-between;align-items:center}
+.total span{font-size:13px;color:#78899a}.total strong{font-size:23px;color:#245b45}
+.clear{width:100%;margin-top:10px;background:#f5f6f7;color:#718096;font-size:12px}
+.tip{font-size:12px;line-height:1.5;color:#8391a0;padding:0 4px}
+@media(max-width:700px){.workspace{grid-template-columns:1fr;margin:14px auto;gap:12px}.notebook{min-height:68vh}.editor{min-height:60vh;padding-right:17px;font-size:18px;line-height:33px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--blue-line) 32px,var(--blue-line) 33px)}.notebook:before{left:48px}.pagehead{padding-left:65px}.side{position:static}.calc{order:2}.side-toggle{order:1}.tip{display:none}.topbar{padding:0 12px}.brand{font-size:16px}.topbtn{padding:9px 10px;font-size:12px}}
+@media print{body{background:white}.topbar,.side,.holes{display:none!important}.workspace{display:block;margin:0;padding:0}.notebook{box-shadow:none;min-height:100vh}.editor{min-height:90vh;resize:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">✎ Meu <span>Caderno</span></div>
+  <div class="actions">
+    <button class="topbtn" id="clearNote">Limpar folha</button>
+    <button class="topbtn" id="print">Imprimir</button>
+  </div>
+</header>
+<main class="workspace">
+  <section class="notebook">
+    <div class="holes"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pagehead">
+      <span>ANOTAÇÕES</span>
+      <label>Data: <input id="date" type="date"></label>
+    </div>
+    <textarea id="editor" class="editor" spellcheck="true" placeholder="Comece a escrever aqui..." aria-label="Folha de caderno para anotações"></textarea>
+  </section>
+  <aside class="side">
+    <button class="side-toggle" id="toggleCalc">＋ Calculadora <span id="chevron">⌄</span></button>
+    <section class="calc" id="calc">
+      <h2>Somar valores</h2>
+      <p class="hint">Digite os números nos campos abaixo. O resultado é calculado automaticamente.</p>
+      <div class="values" id="values">
+        <div class="value-row"><input type="number" step="any" placeholder="Ex.: 10,50" aria-label="Valor 1"><button class="remove" title="Remover">×</button></div>
+        <div class="value-row"><input type="number" step="any" placeholder="Outro valor" aria-label="Valor 2"><button class="remove" title="Remover">×</button></div>
+      </div>
+      <button class="add" id="addValue">＋ Adicionar valor</button>
+      <div class="total"><span>Total</span><strong id="total">R$ 0,00</strong></div>
+      <button class="clear" id="clearCalc">Limpar valores</button>
+    </section>
+    <p class="tip">Suas anotações ficam salvas automaticamente neste navegador. Clique em qualquer linha para posicionar o cursor e começar a escrever.</p>
+  </aside>
+</main>
+<script>
+const editor=document.getElementById('editor');
+const dateInput=document.getElementById('date');
+editor.value=localStorage.getItem('meuCadernoTexto') || '';
+dateInput.value=localStorage.getItem('meuCadernoData') || new Date().toISOString().slice(0,10);
+editor.addEventListener('input',()=>localStorage.setItem('meuCadernoTexto',editor.value));
+dateInput.addEventListener('change',()=>localStorage.setItem('meuCadernoData',dateInput.value));
+document.getElementById('toggleCalc').addEventListener('click',()=>{
+ const panel=document.getElementById('calc');panel.classList.toggle('open');
+ document.getElementById('chevron').textContent=panel.classList.contains('open')?'⌃':'⌄';
+});
+const values=document.getElementById('values');
+function updateTotal(){let sum=0;values.querySelectorAll('input').forEach(input=>{const n=parseFloat(input.value);if(Number.isFinite(n))sum+=n});document.getElementById('total').textContent=sum.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function addRow(){const row=document.createElement('div');row.className='value-row';const input=document.createElement('input');input.type='number';input.step='any';input.placeholder='Outro valor';input.setAttribute('aria-label','Valor');const remove=document.createElement('button');remove.className='remove';remove.title='Remover';remove.textContent='×';row.append(input,remove);values.append(row);input.focus();}
+document.getElementById('addValue').addEventListener('click',addRow);
+values.addEventListener('input',updateTotal);
+values.addEventListener('click',e=>{if(e.target.classList.contains('remove')){if(values.children.length>1)e.target.parentElement.remove();else e.target.parentElement.querySelector('input').value='';updateTotal();}});
+document.getElementById('clearCalc').addEventListener('click',()=>{values.innerHTML='';addRow();addRow();updateTotal();});
+document.getElementById('clearNote').addEventListener('click',()=>{if(confirm('Apagar todas as anotações desta folha?')){editor.value='';localStorage.removeItem('meuCadernoTexto');}});
+document.getElementById('print').addEventListener('click',()=>window.print());
+updateTotal();
+</script>
+</body>
+</html>
